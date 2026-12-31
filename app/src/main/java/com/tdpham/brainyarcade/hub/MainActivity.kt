@@ -1,5 +1,9 @@
 package com.tdpham.brainyarcade.hub
 
+import androidx.activity.result.contract.ActivityResultContracts
+import com.tdpham.brainyarcade.hub.update.InAppUpdateController
+import com.tdpham.brainyarcade.hub.update.InAppUpdateDialogObserver
+
 import android.content.Intent
 import android.os.Bundle
 import android.text.Spannable
@@ -38,6 +42,15 @@ import android.net.Uri
 import androidx.core.content.pm.PackageInfoCompat
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var inAppUpdateController: InAppUpdateController
+    private var inAppUpdateDialogObserver: InAppUpdateDialogObserver? = null
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        inAppUpdateController.handleActivityResult(result.resultCode)
+    }
+
 
     private lateinit var rowsGrid: VerticalGridView
     private lateinit var onboardingManager: OnboardingManager
@@ -49,6 +62,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        inAppUpdateController = InAppUpdateController(this).also {
+            it.attach(inAppUpdateLauncher)
+        }
+        inAppUpdateDialogObserver = InAppUpdateDialogObserver(this, inAppUpdateController).also {
+            it.observe()
+        }
+        inAppUpdateController.checkForUpdates(manual = false, autoLaunchFlow = true)
         applyOrientationPolicy()
         setContentView(R.layout.activity_main)
 
@@ -202,6 +222,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.resumeStalledUpdateIfNeeded()
         adView?.resume()
         refreshDiscoveryHub()
         checkRatingSuggestion()
@@ -228,6 +249,7 @@ class MainActivity : AppCompatActivity() {
         isBackgroundAnimationRunning = false
         currentAnimator?.cancel()
         currentAnimator = null
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStop()
         super.onStop()
     }
 
@@ -237,6 +259,8 @@ class MainActivity : AppCompatActivity() {
         currentAnimator = null
         adView?.destroy()
         adView = null
+        inAppUpdateDialogObserver?.dismissDialog()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onDestroy()
         super.onDestroy()
     }
 
@@ -534,5 +558,10 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private var updatePromptedThisSession = false
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStart()
     }
 }
