@@ -1,5 +1,7 @@
 package com.tdpham.brainyarcade.hub
 
+import com.tdpham.brainyarcade.hub.review.InAppReviewAndShareManager
+
 import androidx.activity.result.contract.ActivityResultContracts
 import com.tdpham.brainyarcade.hub.update.InAppUpdateController
 import com.tdpham.brainyarcade.hub.update.InAppUpdateDialogObserver
@@ -42,6 +44,8 @@ import android.net.Uri
 import androidx.core.content.pm.PackageInfoCompat
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var inAppReviewAndShareManager: InAppReviewAndShareManager
+
     private lateinit var inAppUpdateController: InAppUpdateController
     private var inAppUpdateDialogObserver: InAppUpdateDialogObserver? = null
 
@@ -62,6 +66,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        inAppReviewAndShareManager = InAppReviewAndShareManager(this).also {
+            it.recordAppLaunch()
+        }
         inAppUpdateController = InAppUpdateController(this).also {
             it.attach(inAppUpdateLauncher)
         }

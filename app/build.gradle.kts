@@ -14,8 +14,8 @@ android {
         applicationId = "com.tdpham.brainyarcade"
         minSdk = 24
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.4.1"
+        versionCode = 11
+        versionName = "1.4.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -63,6 +63,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.play.review)
+    implementation(libs.play.review.ktx)
     implementation(libs.play.app.update)
     implementation(libs.play.app.update.ktx)
     implementation(libs.androidx.core.ktx)
